@@ -37,14 +37,19 @@ Stop. Don't proceed to Step 2.
 
 **If tests pass:** Continue to Step 2.
 
-### Step 2: Determine Base Branch
+### Step 2: Determine Current Branch Context
 
+Run:
 ```bash
-# Try common base branches
-git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
+git branch --show-current && echo '---' && git remote -v || true && echo '---' && git worktree list || true
 ```
 
-Or ask: "This branch split from main - is that correct?"
+Use this to determine:
+- the current branch name
+- whether a remote is configured
+- whether the checkout is a linked worktree
+
+If the repo is on `main`/`master` with no feature branch, do not offer branch-merge or branch-delete actions that assume a separate feature branch exists.
 
 ### Step 3: Present Options
 
@@ -53,110 +58,81 @@ Present exactly these 4 options:
 ```
 Implementation complete. What would you like to do?
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
+1. Keep the current branch as-is
+2. Push this branch and create a Pull Request (only if a remote is configured)
+3. Merge this branch locally into another branch (only if you are on a separate feature branch)
 4. Discard this work
 
 Which option?
 ```
 
-**Don't add explanation** - keep options concise.
-
 ### Step 4: Execute Choice
 
-#### Option 1: Merge Locally
+#### Option 1: Keep Current Branch
 
-```bash
-# Switch to base branch
-git checkout <base-branch>
-
-# Pull latest
-git pull
-
-# Merge feature branch
-git merge <feature-branch>
-
-# Verify tests on merged result
-<test command>
-
-# If tests pass
-git branch -d <feature-branch>
-```
-
-Then: Cleanup worktree (Step 5)
+Report the current branch name and leave the checkout untouched.
 
 #### Option 2: Push and Create PR
 
+First confirm a remote exists:
 ```bash
-# Push branch
-git push -u origin <feature-branch>
-
-# Create PR
-gh pr create --title "<title>" --body "$(cat <<'EOF'
-## Summary
-<2-3 bullets of what changed>
-
-## Test Plan
-- [ ] <verification steps>
-EOF
-)"
+git remote -v
 ```
 
-Then: Cleanup worktree (Step 5)
+If no remote exists, stop and tell the user push/PR is unavailable in this repo.
 
-#### Option 3: Keep As-Is
+If a remote exists:
+```bash
+git push -u origin $(git branch --show-current)
+gh pr create --title "<title>" --body "<body>"
+```
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+Do not remove the checkout after this option.
 
-**Don't cleanup worktree.**
+#### Option 3: Merge Locally
+
+First confirm you are on a separate feature branch:
+```bash
+git branch --show-current
+```
+
+If the current branch is `main` or `master`, stop and ask the user which target branch strategy they want instead of guessing.
+
+If on a separate feature branch, ask which local branch to merge into, then run:
+```bash
+git checkout <target-branch>
+git merge <feature-branch>
+```
+
+After the merge, re-run the relevant verification command before claiming success.
 
 #### Option 4: Discard
 
 **Confirm first:**
-```
-This will permanently delete:
-- Branch <name>
-- All commits: <commit-list>
-- Worktree at <path>
-
+```text
+This will permanently delete the current unmerged work from this branch.
 Type 'discard' to confirm.
 ```
 
-Wait for exact confirmation.
+Wait for exact confirmation before destructive actions.
 
-If confirmed:
-```bash
-git checkout <base-branch>
-git branch -D <feature-branch>
-```
+If confirmed and you are on a separate feature branch, delete it with the appropriate git command.
+If confirmed and you are on `main`/`master`, do not guess; ask whether the user wants a hard reset, revert, or manual cleanup.
 
-Then: Cleanup worktree (Step 5)
+### Step 5: Cleanup Checkout
 
-### Step 5: Cleanup Worktree
-
-**For Options 1, 2, 4:**
-
-Check if in worktree:
-```bash
-git worktree list | grep $(git branch --show-current)
-```
-
-If yes:
-```bash
-git worktree remove <worktree-path>
-```
-
-**For Option 3:** Keep worktree.
+Only offer worktree cleanup if `git worktree list` shows the current checkout is a linked worktree.
+Only offer branch deletion if the current branch is a separate feature branch.
+Do not claim cleanup happened unless the command was actually run.
 
 ## Quick Reference
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | ✓ | - | - | ✓ |
-| 2. Create PR | - | ✓ | ✓ | - |
-| 3. Keep as-is | - | - | ✓ | - |
-| 4. Discard | - | - | - | ✓ (force) |
+| Option | Keep current checkout | Push/PR | Local merge | Destructive cleanup |
+|--------|------------------------|---------|-------------|---------------------|
+| 1. Keep current branch | ✓ | - | - | - |
+| 2. Push and create PR | ✓ | ✓ | - | - |
+| 3. Merge locally | depends on branch setup | - | ✓ | optional after merge |
+| 4. Discard | - | - | - | only after explicit confirmation |
 
 ## Common Mistakes
 
@@ -168,9 +144,9 @@ git worktree remove <worktree-path>
 - **Problem:** "What should I do next?" → ambiguous
 - **Fix:** Present exactly 4 structured options
 
-**Automatic worktree cleanup**
-- **Problem:** Remove worktree when might need it (Option 2, 3)
-- **Fix:** Only cleanup for Options 1 and 4
+**Automatic cleanup assumptions**
+- **Problem:** Remove a checkout or branch without first confirming that a linked worktree or separate feature branch exists
+- **Fix:** Inspect repo state first, then only offer cleanup actions that actually apply
 
 **No confirmation for discard**
 - **Problem:** Accidentally delete work
@@ -188,13 +164,13 @@ git worktree remove <worktree-path>
 - Verify tests before offering options
 - Present exactly 4 options
 - Get typed confirmation for Option 4
-- Clean up worktree for Options 1 & 4 only
+- Inspect repo state before suggesting branch deletion or worktree cleanup
 
 ## Integration
 
 **Called by:**
-- **subagent-driven-development** (Step 7) - After all tasks complete
-- **executing-plans** (Step 5) - After all batches complete
+- **executing-plans** - After all planned work and verification complete
 
-**Pairs with:**
-- **using-git-worktrees** - Cleans up worktree created by that skill
+**Notes:**
+- This skill must adapt to the current repo state instead of assuming a worktree, remote, or feature branch exists.
+- Use `verification-before-completion` principles before making success claims about merges, pushes, or cleanup.
