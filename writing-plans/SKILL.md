@@ -49,7 +49,7 @@ This structure informs the task decomposition. Each task should produce self-con
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Use `executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -142,5 +142,5 @@ After saving the plan, offer execution handoff:
 **Start execution?"**
 
 **If yes:**
-- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
+- Use `executing-plans`
 - Execute the plan task-by-task with verification at each step

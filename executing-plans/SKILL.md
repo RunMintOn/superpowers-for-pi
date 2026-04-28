@@ -32,9 +32,8 @@ For each task:
 ### Step 3: Complete Development
 
 After all tasks complete and verified:
-- Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use superpowers:finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
+- If branch or integration completion is needed, use `finishing-a-development-branch` to verify tests, present options, and handle the chosen completion path.
+- Otherwise, stop after reporting execution status and verification evidence.
 
 ## When to Stop and Ask for Help
 
@@ -65,5 +64,5 @@ After all tasks complete and verified:
 ## Integration
 
 **Related workflow skills:**
-- **superpowers:writing-plans** - Creates the plan this skill executes
-- **superpowers:finishing-a-development-branch** - Completes development after all tasks
+- **writing-plans** - Creates the plan this skill executes
+- **finishing-a-development-branch** - Handles branch or integration completion when needed
