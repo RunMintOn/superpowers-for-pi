@@ -1,34 +1,34 @@
 ---
 name: brainstorming
-description: "Use to clarify intent and approach before implementation. Supports lightweight brainstorming for Level 1 tasks and full spec-driven brainstorming for Level 2 tasks."
+description: "Use to clarify intent and approach before implementation. For Level 1, produce a minimum sufficient written plan in the conversation. For Level 2, produce a spec and then hand off to writing-plans."
 ---
 
 # Brainstorming Ideas Into Designs
 
-Use this skill when implementation should be preceded by discussion, but match the process depth to the task.
+Use this skill when implementation should be preceded by discussion. It is the single pre-implementation discussion skill; the output depends on workflow depth.
 
 <HARD-GATE>
 Do not take implementation action until you have done enough discussion for the current workflow depth.
-- For Level 1, get enough alignment on goal, constraints, and approach to proceed safely.
-- For Level 2, present the design and get approval before implementation planning.
+- For Level 1, get enough alignment on goal, constraints, and approach to produce a minimum sufficient written plan for safe execution.
+- For Level 2, present the design and get approval before writing the spec and continuing to planning.
 </HARD-GATE>
 
-## Workflow Depth
+## Workflow Outputs
 
-- **Level 1 — Lightweight brainstorming:** short clarification, compare 2-3 approaches if useful, give a mini-plan in the conversation, then proceed directly to implementation.
-- **Level 2 — Full brainstorming:** clarify the problem, design the solution, write a spec, get review, then hand off to `writing-plans`.
+- **Level 1:** produce a minimum sufficient written plan, usually in the conversation itself, then proceed directly to implementation.
+- **Level 2:** produce a reviewed spec, then hand off to `writing-plans` for a detailed implementation plan.
 
 ## Checklist
 
 You MUST complete these in order:
 
 1. **Explore project context** — check files, docs, and recent context
-2. **Ask clarifying questions** — one at a time, understand purpose, constraints, and success criteria
-3. **Propose 2-3 approaches** — with trade-offs and your recommendation
+2. **Ask clarifying questions** — one at a time, but only as much as needed to understand purpose, constraints, and success criteria
+3. **Propose 2-3 approaches** — with trade-offs and your recommendation when the choice matters
 4. **Choose workflow depth**
-   - **Level 1:** give a short in-conversation plan and confirm it is enough to proceed
-   - **Level 2:** present the design in sections and get approval before documenting it
-5. **For Level 1:** proceed directly to implementation after alignment
+   - **Level 1:** write a minimum sufficient plan in the conversation and confirm it is enough to proceed
+   - **Level 2:** present the design in sections and get approval before writing the spec
+5. **For Level 1:** proceed directly to implementation after the plan is accepted
 6. **For Level 2:** write design doc, self-review it, get user review, then invoke `writing-plans`
 
 ## Process Flow
@@ -39,7 +39,7 @@ digraph brainstorming {
     "Ask clarifying questions" [shape=box];
     "Propose approaches" [shape=box];
     "Choose L1 or L2" [shape=diamond];
-    "Give mini-plan" [shape=box];
+    "Write sufficient plan" [shape=box];
     "Present design sections" [shape=box];
     "Write design doc" [shape=box];
     "User reviews spec?" [shape=diamond];
@@ -49,8 +49,8 @@ digraph brainstorming {
     "Explore project context" -> "Ask clarifying questions";
     "Ask clarifying questions" -> "Propose approaches";
     "Propose approaches" -> "Choose L1 or L2";
-    "Choose L1 or L2" -> "Give mini-plan" [label="L1"];
-    "Give mini-plan" -> "Proceed to implementation";
+    "Choose L1 or L2" -> "Write sufficient plan" [label="L1"];
+    "Write sufficient plan" -> "Proceed to implementation";
     "Choose L1 or L2" -> "Present design sections" [label="L2"];
     "Present design sections" -> "Write design doc";
     "Write design doc" -> "User reviews spec?";
@@ -60,7 +60,7 @@ digraph brainstorming {
 ```
 
 **Terminal states depend on workflow depth.**
-- **Level 1:** finish with a short plan in the conversation, then proceed directly to implementation.
+- **Level 1:** finish with a minimum sufficient written plan in the conversation, then proceed directly to implementation.
 - **Level 2:** invoke `writing-plans` after the design doc is approved.
 
 ## The Process
@@ -69,20 +69,30 @@ digraph brainstorming {
 - Check the current project state first
 - Ask only enough questions to reduce ambiguity materially
 - Prefer multiple-choice questions when practical
-- Keep one question per message when a topic needs active refinement
+- Keep one question per message when active refinement is needed
 
 **Exploring approaches:**
 - Propose 2-3 reasonable approaches when choice matters
 - Lead with your recommendation and why
 - Skip fake alternatives when one path is obviously best and low-risk
 
-**Level 1 guidance:**
-- Keep the discussion short and practical
-- Produce a mini-plan in the conversation
+**Level 1 output:**
+- Produce a minimum sufficient written plan
+- Do not optimize for brevity alone; include enough detail to support safe execution
 - Do not require a formal spec by default
-- Once the user agrees the plan is sufficient, proceed directly to implementation
+- Keep the plan in the conversation unless the user explicitly wants a separate document
 
-**Level 2 guidance:**
+**Default Level 1 plan shape:**
+```text
+Plan
+- Goal:
+- Constraints / assumptions:
+- Chosen approach:
+- Execution steps:
+- Validation approach:
+```
+
+**Level 2 output:**
 - Present the design in sections scaled to complexity
 - Cover architecture, components, data flow, error handling, and testing as needed
 - Get approval before writing the spec
@@ -106,13 +116,13 @@ After the spec review loop passes, ask the user to review the written spec befor
 Wait for approval before invoking `writing-plans`.
 
 **Implementation:**
-- **Level 1:** After the user agrees the lightweight plan is sufficient, proceed directly to implementation.
-- **Level 2:** Invoke the writing-plans skill to create a detailed implementation plan.
+- **Level 1:** After the user agrees the plan is sufficient, proceed directly to implementation.
+- **Level 2:** Invoke `writing-plans` to create a detailed implementation plan.
 
 ## Key Principles
 
 - Match workflow depth to task complexity and risk
-- One question at a time when refining unclear requirements
 - Prefer the lightest process that still avoids confusion and rework
-- Keep Level 1 conversational and fast
-- Keep Level 2 explicit and reviewable
+- A Level 1 plan should be sufficient, not artificially short
+- Only Level 2 writes a spec
+- Keep the main path easy to understand and hard to misuse
