@@ -24,7 +24,7 @@ You MUST complete these in order:
 
 1. **Explore project context** — check files, docs, and recent context
 2. **Ask clarifying questions** — one at a time, but only as much as needed to understand purpose, constraints, and success criteria
-3. **Propose 2-3 approaches** — with trade-offs and your recommendation when the choice matters
+3. **Propose 2-3 approaches** — with meaningful trade-offs and your recommendation when the choice matters. When multiple approaches are warranted, default to clearly differentiated options such as aggressive, pragmatic, and deluxe.
 4. **Choose workflow depth**
    - **Level 1:** write a minimum sufficient plan in the conversation and confirm it is enough to proceed
    - **Level 2:** present the design in sections and get approval before writing the spec
@@ -72,9 +72,14 @@ digraph brainstorming {
 - Keep one question per message when active refinement is needed
 
 **Exploring approaches:**
-- Propose 2-3 reasonable approaches when choice matters
+- Propose 2-3 approaches when choice matters
+- Prefer meaningfully different options over near-duplicates
+- Default to these three shapes when all are relevant:
+  - **Aggressive:** larger or bolder change, potentially more upside, but higher disruption or rework risk
+  - **Pragmatic:** balanced cost, risk, and payoff; this is the default recommendation unless the task clearly calls for a different posture
+  - **Deluxe:** more complete, polished, or long-term oriented, but higher effort and broader scope
+- If one of these shapes is clearly not appropriate, say so instead of inventing a fake option just to fill the list
 - Lead with your recommendation and why
-- Skip fake alternatives when one path is obviously best and low-risk
 
 **Level 1 output:**
 - Produce a minimum sufficient written plan
