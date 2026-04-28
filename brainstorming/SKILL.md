@@ -1,34 +1,35 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "Use to clarify intent and approach before implementation. Supports lightweight brainstorming for Level 1 tasks and full spec-driven brainstorming for Level 2 tasks."
 ---
 
 # Brainstorming Ideas Into Designs
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
-
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+Use this skill when implementation should be preceded by discussion, but match the process depth to the task.
 
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+Do not take implementation action until you have done enough discussion for the current workflow depth.
+- For Level 1, get enough alignment on goal, constraints, and approach to proceed safely.
+- For Level 2, present the design and get approval before implementation planning.
 </HARD-GATE>
 
-## Anti-Pattern: "This Is Too Simple To Need A Design"
+## Workflow Depth
 
-Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+- **Level 1 — Lightweight brainstorming:** short clarification, compare 2-3 approaches if useful, give a mini-plan in the conversation, then proceed directly to implementation.
+- **Level 2 — Full brainstorming:** clarify the problem, design the solution, write a spec, get review, then hand off to `writing-plans`.
 
 ## Checklist
 
-You MUST create a task for each of these items and complete them in order:
+You MUST complete these in order:
 
-1. **Explore project context** — check files, docs, recent commits
-2. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+1. **Explore project context** — check files, docs, and recent context
+2. **Ask clarifying questions** — one at a time, understand purpose, constraints, and success criteria
 3. **Propose 2-3 approaches** — with trade-offs and your recommendation
-4. **Present design** — in sections scaled to their complexity, get user approval after each section
-5. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
-6. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
-7. **User reviews written spec** — ask user to review the spec file before proceeding
-8. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+4. **Choose workflow depth**
+   - **Level 1:** give a short in-conversation plan and confirm it is enough to proceed
+   - **Level 2:** present the design in sections and get approval before documenting it
+5. **For Level 1:** proceed directly to implementation after alignment
+6. **For Level 2:** write design doc, self-review it, get user review, then invoke `writing-plans`
 
 ## Process Flow
 
@@ -36,105 +37,82 @@ You MUST create a task for each of these items and complete them in order:
 digraph brainstorming {
     "Explore project context" [shape=box];
     "Ask clarifying questions" [shape=box];
-    "Propose 2-3 approaches" [shape=box];
+    "Propose approaches" [shape=box];
+    "Choose L1 or L2" [shape=diamond];
+    "Give mini-plan" [shape=box];
     "Present design sections" [shape=box];
-    "User approves design?" [shape=diamond];
     "Write design doc" [shape=box];
-    "Spec self-review\n(fix inline)" [shape=box];
     "User reviews spec?" [shape=diamond];
-    "Invoke writing-plans skill" [shape=doublecircle];
+    "Invoke writing-plans" [shape=doublecircle];
+    "Proceed to implementation" [shape=doublecircle];
 
     "Explore project context" -> "Ask clarifying questions";
-    "Ask clarifying questions" -> "Propose 2-3 approaches";
-    "Propose 2-3 approaches" -> "Present design sections";
-    "Present design sections" -> "User approves design?";
-    "User approves design?" -> "Present design sections" [label="no, revise"];
-    "User approves design?" -> "Write design doc" [label="yes"];
-    "Write design doc" -> "Spec self-review\n(fix inline)";
-    "Spec self-review\n(fix inline)" -> "User reviews spec?";
+    "Ask clarifying questions" -> "Propose approaches";
+    "Propose approaches" -> "Choose L1 or L2";
+    "Choose L1 or L2" -> "Give mini-plan" [label="L1"];
+    "Give mini-plan" -> "Proceed to implementation";
+    "Choose L1 or L2" -> "Present design sections" [label="L2"];
+    "Present design sections" -> "Write design doc";
+    "Write design doc" -> "User reviews spec?";
     "User reviews spec?" -> "Write design doc" [label="changes requested"];
-    "User reviews spec?" -> "Invoke writing-plans skill" [label="approved"];
+    "User reviews spec?" -> "Invoke writing-plans" [label="approved"];
 }
 ```
 
-**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
+**Terminal states depend on workflow depth.**
+- **Level 1:** finish with a short plan in the conversation, then proceed directly to implementation.
+- **Level 2:** invoke `writing-plans` after the design doc is approved.
 
 ## The Process
 
-**Understanding the idea:**
-
-- Check out the current project state first (files, docs, recent commits)
-- Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
-- For appropriately-scoped projects, ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
-- Focus on understanding: purpose, constraints, success criteria
+**Understanding the task:**
+- Check the current project state first
+- Ask only enough questions to reduce ambiguity materially
+- Prefer multiple-choice questions when practical
+- Keep one question per message when a topic needs active refinement
 
 **Exploring approaches:**
+- Propose 2-3 reasonable approaches when choice matters
+- Lead with your recommendation and why
+- Skip fake alternatives when one path is obviously best and low-risk
 
-- Propose 2-3 different approaches with trade-offs
-- Present options conversationally with your recommendation and reasoning
-- Lead with your recommended option and explain why
+**Level 1 guidance:**
+- Keep the discussion short and practical
+- Produce a mini-plan in the conversation
+- Do not require a formal spec by default
+- Once the user agrees the plan is sufficient, proceed directly to implementation
 
-**Presenting the design:**
-
-- Once you believe you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
-- Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
-- Be ready to go back and clarify if something doesn't make sense
-
-**Design for isolation and clarity:**
-
-- Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently
-- For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on?
-- Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
-- Smaller, well-bounded units are also easier for you to work with - you reason better about code you can hold in context at once, and your edits are more reliable when files are focused. When a file grows large, that's often a signal that it's doing too much.
-
-**Working in existing codebases:**
-
-- Explore the current structure before proposing changes. Follow existing patterns.
-- Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
-- Don't propose unrelated refactoring. Stay focused on what serves the current goal.
+**Level 2 guidance:**
+- Present the design in sections scaled to complexity
+- Cover architecture, components, data flow, error handling, and testing as needed
+- Get approval before writing the spec
 
 ## After the Design
 
 **Documentation:**
-
-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- **Level 1:** Do not write a formal spec by default. Keep the plan in the conversation unless the user explicitly wants a document.
+- **Level 2:** Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   - (User preferences for spec location override this default)
-- Use elements-of-style:writing-clearly-and-concisely skill if available
-- Commit the design document to git
+- Commit the design document to git when a Level 2 spec is written.
 
-**Spec Self-Review:**
-After writing the spec document, look at it with fresh eyes:
+**Spec Self-Review (Level 2 only):**
+1. Placeholder scan — remove TBDs, TODOs, or vague requirements
+2. Internal consistency — make sure sections do not conflict
+3. Scope check — confirm the spec still fits one implementation plan
+4. Ambiguity check — make important interpretations explicit
 
-1. **Placeholder scan:** Any "TBD", "TODO", incomplete sections, or vague requirements? Fix them.
-2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
-3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
-4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
-
-Fix any issues inline. No need to re-review — just fix and move on.
-
-**User Review Gate:**
-After the spec review loop passes, ask the user to review the written spec before proceeding:
-
-> "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
-
-Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+**User Review Gate (Level 2 only):**
+After the spec review loop passes, ask the user to review the written spec before proceeding.
+Wait for approval before invoking `writing-plans`.
 
 **Implementation:**
-
-- Invoke the writing-plans skill to create a detailed implementation plan
-- Do NOT invoke any other skill. writing-plans is the next step.
+- **Level 1:** After the user agrees the lightweight plan is sufficient, proceed directly to implementation.
+- **Level 2:** Invoke the writing-plans skill to create a detailed implementation plan.
 
 ## Key Principles
 
-- **One question at a time** - Don't overwhelm with multiple questions
-- **Multiple choice preferred** - Easier to answer than open-ended when possible
-- **YAGNI ruthlessly** - Remove unnecessary features from all designs
-- **Explore alternatives** - Always propose 2-3 approaches before settling
-- **Incremental validation** - Present design, get approval before moving on
-- **Be flexible** - Go back and clarify when something doesn't make sense
-
+- Match workflow depth to task complexity and risk
+- One question at a time when refining unclear requirements
+- Prefer the lightest process that still avoids confusion and rework
+- Keep Level 1 conversational and fast
+- Keep Level 2 explicit and reviewable
